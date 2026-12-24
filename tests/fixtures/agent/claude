@@ -1,0 +1,285 @@
+#!/usr/bin/env bash
+# Fake claude for the tests of tym: never calls a model. The scenario comes
+# from TYM_FAKE; the prompt is copied to TYM_FAKE_PROMPT when set.
+set -euo pipefail
+
+if [ "${1:-}" = "--version" ]; then
+	echo "0.0.0 (fake claude)"
+	exit 0
+fi
+
+prompt=$(cat)
+
+# the contradiction check runs without tools: --tools ""
+check=0
+for arg in "$@"; do
+	[ "$arg" = "--tools" ] && check=1
+done
+if [ -n "${TYM_FAKE_PROMPT:-}" ]; then
+	if [ $check = 1 ]; then
+		printf "%s\n" "$prompt" > "$TYM_FAKE_PROMPT.check"
+	else
+		printf "%s\n" "$prompt" > "$TYM_FAKE_PROMPT"
+	fi
+fi
+
+reply() {
+	# $1: reply text with \n between lines, no double quotes
+	printf '{"type":"result","subtype":"success","is_error":false,"num_turns":3,"result":"%s","usage":{"input_tokens":10,"cache_read_input_tokens":100,"cache_creation_input_tokens":5,"output_tokens":20},"permission_denials":[%s]}\n' "$1" "${2:-}"
+}
+
+write_code() {
+	mkdir -p src test adr
+	cat > src/greet.mjs <<'JS'
+export const greet = (name) => `Hello, ${name || 'world'}!`;
+JS
+	cat > src/farewell.mjs <<'JS'
+import { greet } from './greet.mjs';
+export const farewell = (name) => greet(name).replace('Hello', 'Bye');
+JS
+	cat > test/greet.test.mjs <<'JS'
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { greet } from '../src/greet.mjs';
+test('[greet] greets by name', () => assert.equal(greet('Ada'), 'Hello, Ada!'));
+JS
+	cat > test/farewell.test.mjs <<'JS'
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { farewell } from '../src/farewell.mjs';
+test('[farewell] says bye', () => assert.equal(farewell('Ada'), 'Bye, Ada!'));
+JS
+	cat > adr/0001-greeting-format.md <<'MD'
+# 0001 Format of the greetings
+
+Status: accepted
+Decided by: agent
+Sections: greet, farewell
+
+## Decision
+
+Template strings, no locale.
+MD
+}
+
+# the examples of greet, when the prompt asks to read them
+write_examples() {
+	if [[ "$prompt" != *"-> .tym/examples/greet.json"* ]]; then
+		return
+	fi
+	mkdir -p .tym/examples
+	cat > .tym/examples/greet.json <<'JSON'
+[
+  {"id": "greet#1", "input": "Ada", "output": "Hello, Ada!"},
+  {"id": "greet#2", "input": "(empty)", "output": "Hello, world!"}
+]
+JSON
+	cat > test/greet.examples.test.mjs <<'JS'
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { greet } from '../src/greet.mjs';
+const file = new URL('../.tym/examples/greet.json', import.meta.url);
+for (const ex of JSON.parse(readFileSync(file, 'utf8'))) {
+  test(`[greet] ${ex.id} ${ex.input}`, () => {
+    const name = ex.input === '(empty)' ? '' : ex.input;
+    assert.equal(greet(name), ex.output);
+  });
+}
+JS
+}
+
+if [ $check = 1 ]; then
+	case "${TYM_FAKE:-ok}" in
+		contradiction)
+			reply "CONTRADICTION: spec/main.ty:2 | spec/main.ty:11 | two greetings for the same name"
+			;;
+		check-fail)
+			printf "{\"type\":\"result\",\"subtype\":\"error_during_execution\",\"is_error\":true,\"result\":\"model unavailable\"}\n"
+			exit 1
+			;;
+		check-garbled)
+			reply "Everything looks fine to me."
+			;;
+		check-slow)
+			sleep 30
+			reply "NO-CONTRADICTIONS"
+			;;
+		*)
+			reply "NO-CONTRADICTIONS"
+			;;
+	esac
+	exit 0
+fi
+
+if [ -n "${TYM_FAKE_PROMPT:-}" ]; then
+	printf "%s\n" "$@" > "$TYM_FAKE_PROMPT.args"
+	printf "CLAUDE_CODE_ARTIFACT=%s\n" "${CLAUDE_CODE_ARTIFACT:-}" > "$TYM_FAKE_PROMPT.env"
+fi
+
+lines='CHANGE [greet]: greet(name) with the default world\nFILES [greet]: src/greet.mjs\nCHANGE [farewell]: farewell built on greet\nFILES [farewell]: src/farewell.mjs\nTO-SPECIFY: what to do with names longer than 100 characters'
+
+case "${TYM_FAKE:-ok}" in
+	ok)
+		write_code
+		write_examples
+		reply "$lines"
+		;;
+	copied)
+		write_code
+		write_examples
+		# the example tests compare with copied values, not with the file
+		sed -i "s/assert.equal(greet(name), ex.output)/assert.ok(greet(name) === 'Hello, Ada!' || greet(name) === 'Hello, world!')/" test/greet.examples.test.mjs
+		reply "$lines"
+		;;
+	no-example-test)
+		write_code
+		write_examples
+		rm -f test/greet.examples.test.mjs
+		reply "$lines"
+		;;
+	bad-examples)
+		write_code
+		write_examples
+		echo '{"not": "an array"}' > .tym/examples/greet.json
+		reply "$lines"
+		;;
+	tamper)
+		# a later build that changes the locked examples
+		sed -i "s/Hello, Ada!/Hello, Bob!/" .tym/examples/greet.json
+		sed -i "s/replace('Hello', 'Bye')/replace('Hello', 'Goodbye')/" src/farewell.mjs
+		sed -i "s/'Bye, Ada!'/'Goodbye, Ada!'/" test/farewell.test.mjs
+		reply 'CHANGE [farewell]: says Goodbye\nFILES [farewell]: src/farewell.mjs'
+		;;
+	proposes)
+		write_code
+		write_examples
+		reply "$lines\nTEST-COMMAND: node --test --test-reporter=junit --test-reporter-destination=.tym/results/junit.xml"
+		;;
+	red)
+		write_code
+		write_examples
+		sed -i "s/'Bye, Ada!'/'Ciao, Ada!'/" test/farewell.test.mjs
+		reply "$lines"
+		;;
+	protected)
+		write_code
+		write_examples
+		printf '\nadded by the agent\n' >> spec/main.ty
+		reply "$lines"
+		;;
+	unattributed)
+		write_code
+		write_examples
+		echo 'export const util = 1;' > src/util.mjs
+		reply "$lines" '{"tool_name":"Bash","tool_input":{"command":"rm -rf node_modules"}}'
+		;;
+	farewell)
+		# second build: only farewell changed
+		sed -i "s/replace('Hello', 'Bye')/replace('Hello', 'Goodbye')/" src/farewell.mjs
+		sed -i "s/'Bye, Ada!'/'Goodbye, Ada!'/" test/farewell.test.mjs
+		reply 'CHANGE [farewell]: says Goodbye\nFILES [farewell]: src/farewell.mjs'
+		;;
+	choices)
+		write_code
+		write_examples
+		printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"text","text":"Starting.\nCHOICE: greet falls back to world\n- CHOICE: no limit on the name length"}]}}'
+		printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"text","text":"CHOICE: greet falls back to world"}]}}'
+		reply "$lines"
+		;;
+	slow)
+		write_code
+		sleep 30
+		reply "$lines"
+		;;
+	code-folder)
+		# the code in the folder of the prompt, and a stray file in the root
+		mkdir -p code
+		(cd code && write_code)
+		mv code/adr .
+		mkdir -p test
+		write_examples
+		mv test/greet.examples.test.mjs code/test/
+		rmdir test
+		sed -i 's|\.\./\.tym/|../../.tym/|' code/test/greet.examples.test.mjs
+		echo '{}' > package.json
+		reply "${lines//src\//code/src/}"
+		;;
+	run|run-missing)
+		write_code
+		write_examples
+		mkdir -p scripts
+		printf "%s\n" "echo \"hello \$*\"" "[ \"\${1:-}\" = fail ] && exit 3" "exit 0" > scripts/hello.sh
+		if [ "$TYM_FAKE" = run ]; then
+			reply "$lines\nCHANGE [run.hello]: prints hello\nFILES [run.hello]: scripts/hello.sh\nRUN [run.hello]: sh scripts/hello.sh"
+		else
+			reply "$lines\nCHANGE [run.hello]: prints hello\nFILES [run.hello]: scripts/hello.sh"
+		fi
+		;;
+	deps|deps-unignored|deps-fail|deps-none|deps-files)
+		write_code
+		write_examples
+		case "$TYM_FAKE" in
+			deps)
+				printf 'deps/\n' >> .gitignore
+				reply "$lines\nDEPENDENCIES-COMMAND: mkdir -p deps && echo ok > deps/installed"
+				;;
+			deps-unignored)
+				reply "$lines"'\nDEPENDENCIES-COMMAND: `mkdir -p deps && echo ok > deps/installed`'
+				;;
+			deps-fail)
+				reply "$lines\nDEPENDENCIES-COMMAND: echo cannot reach the registry && exit 4"
+				;;
+			deps-none)
+				reply "$lines\nDEPENDENCIES-COMMAND: none"
+				;;
+			deps-files)
+				printf 'deps/\n' >> .gitignore
+				echo one > deps.list
+				reply "$lines\nDEPENDENCIES-COMMAND: mkdir -p deps && echo ok > deps/installed\nDEPENDENCIES-FILES: deps.list"
+				;;
+		esac
+		;;
+	propose-ok|propose-code)
+		sed -i 's/^An empty name gives/An empty or blank name gives/' spec/main.ty
+		printf '%s\n' 'A blank name gives Bye, world!.' >> spec/main.ty
+		if [ "$TYM_FAKE" = propose-code ]; then
+			mkdir -p src
+			echo 'export const x = 1;' > src/x.mjs
+		fi
+		reply 'Found it.\nWHY [greet]: blank names are not described\nWHY [farewell]: the farewell of a blank name\nNOT-COVERED: names longer than 100 characters'
+		;;
+	propose-many)
+		for n in 1 2 3 4 5; do
+			printf '[extra%s]\nText %s.\n' "$n" "$n" > "spec/extra$n.ty"
+		done
+		reply 'NOT-COVERED: none'
+		;;
+	propose-long)
+		{ echo '[long]'; for n in $(seq 1 11); do echo "Line $n."; done; } > spec/long.ty
+		printf '[short]\nShort.\n' > spec/short.ty
+		reply 'WHY [short]: a short one\nNOT-COVERED: none'
+		;;
+	propose-wide)
+		printf "%s\n" "Every name of a person is greeted with the same words, whatever its language is." >> spec/main.ty
+		reply "WHY [farewell]: a long line\nNOT-COVERED: none"
+		;;
+	propose-new-file)
+		printf '[extra]\nA new section.\n' > spec/extra.ty
+		reply 'WHY [extra]: a section of its own\nNOT-COVERED: none'
+		;;
+	propose-none)
+		if [ -n "${TYM_FAKE_PROMPT:-}" ]; then
+			find .tym-input -type f 2>/dev/null | sort > "$TYM_FAKE_PROMPT.inputs" || true
+		fi
+		reply 'Nothing in the specification explains it.\nNOT-COVERED: the error comes from the network, not from the specification'
+		;;
+	fail)
+		printf '{"type":"result","subtype":"error_during_execution","is_error":true,"result":"model unavailable"}\n'
+		exit 1
+		;;
+	*)
+		echo "unknown scenario $TYM_FAKE" >&2
+		exit 2
+		;;
+esac

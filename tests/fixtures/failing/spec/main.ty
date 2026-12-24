@@ -1,0 +1,5 @@
+[greet]
+greet(name) returns "Hello, <name>!".
+
+[farewell]
+farewell(name) returns "Bye, <name>!".

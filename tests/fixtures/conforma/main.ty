@@ -1,0 +1,43 @@
+[title]
+Conforma
+
+[main]
+Conforma è un API con un unico endpoint /process rilasciata come una Lambda
+function su AWS
+
+[process]
+L'endpoint /process è di tipo GET e accetta un solo parametro ?url=<encoded-url>
+
+La prima cosa che deve fare è categorizzare la URL a seconda del suo contenuto:
+
+- web page
+- media [immagine, video, audio, streaming, documento, archivio]
+- feed [rss, etc.]
+- asset [css, js, font, etc.]
+- codice [.git, etc.]
+- real-time [ws://, wss://, etc.]
+- deep-link
+- no-web [mailto:, tel:, ftp:, etc.]
+
+Se ci sono redirect deve seguirli e salvarli, se c'è un circolo segnalarlo.
+
+Se ritorna un errore: 400, 500, etc. restituire la cateroia "error".
+
+--- examples
+
+https://google.com -> 200 {category: web-page}
+
+https://example.com/main.css -> 200 {category: asset, extension: .css}
+
+http://example.com/image.jpg ->
+  200 {category: media, type: image, mime_type: image/jpeg}
+
+http://example.com/error-500 -> 200 {category: error, error: 500}
+
+---
+
+
+
+
+
+

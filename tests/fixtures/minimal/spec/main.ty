@@ -1,0 +1,11 @@
+[greet]
+greet(name) returns "Hello, <name>!".
+An empty name gives "Hello, world!".
+
+--- examples
+Ada -> Hello, Ada!
+(empty) -> Hello, world!
+---
+
+[farewell]
+farewell(name) returns the text of [[greet]] with "Hello" replaced by "Bye".

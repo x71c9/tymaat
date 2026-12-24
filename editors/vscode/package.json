@@ -1,0 +1,52 @@
+{
+  "name": "tymaat",
+  "displayName": "tymaat",
+  "description": "Colors, go to definition of [[...]] and errors of the .ty files of tymaat, from tym lsp.",
+  "version": "0.1.0",
+  "publisher": "x71c9",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/x71c9/tymaat"
+  },
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "tymaat",
+        "aliases": [
+          "tymaat"
+        ],
+        "extensions": [
+          ".ty"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "configuration": {
+      "title": "tymaat",
+      "properties": {
+        "tymaat.path": {
+          "type": "string",
+          "default": "tym",
+          "description": "Path of the tym binary that runs `tym lsp`."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[tymaat]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}

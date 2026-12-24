@@ -1,0 +1,5 @@
+[language]
+NodeJS Typescript
+
+[deploy]
+AWS Lambda function

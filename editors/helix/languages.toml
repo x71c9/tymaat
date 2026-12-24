@@ -1,0 +1,15 @@
+# tym language server for Helix: add these lines to
+# ~/.config/helix/languages.toml. Go to definition (gd), hover, references,
+# outline, completion and the errors of tym check work; colors need an
+# editor that supports semantic tokens.
+
+[language-server.tymaat]
+command = "tym"
+args = ["lsp"]
+
+[[language]]
+name = "tymaat"
+scope = "source.tymaat"
+file-types = ["ty"]
+roots = ["tymaat.ini"]
+language-servers = ["tymaat"]

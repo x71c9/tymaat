@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="[greet] greets by name" time="0.000649" classname="test" file="/project/test/sample.test.mjs"/>
+	<testcase name="[greet] greet#1 Ada -> Hello, Ada!" time="0.000728" classname="test" file="/project/test/sample.test.mjs" failure="Expected values to be strictly equal:&#10;+ actual - expected&#10;&#10;+ 'Hello, Ada'&#10;- 'Hello, Ada!'&#10;             ^&#10;">
+		<failure type="testCodeFailure" message="Expected values to be strictly equal:&#10;+ actual - expected&#10;&#10;+ 'Hello, Ada'&#10;- 'Hello, Ada!'&#10;             ^">
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Hello, Ada'
+- 'Hello, Ada!'
+             ^
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Hello, Ada'
+  - 'Hello, Ada!'
+               ^
+  
+      at TestContext.&lt;anonymous> (file:///project/test/sample.test.mjs:9:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Hello, Ada',
+    expected: 'Hello, Ada!',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+}
+		</failure>
+	</testcase>
+	<testcase name="[greet] skipped one" time="0.000611" classname="test" file="/project/test/sample.test.mjs">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="[farewell] todo one" time="0.000078" classname="test" file="/project/test/sample.test.mjs">
+		<skipped type="todo" message="true"/>
+	</testcase>
+	<testcase name="[farewell] throws" time="0.000074" classname="test" file="/project/test/sample.test.mjs" failure="boom: unexpected input">
+		<failure type="testCodeFailure" message="boom: unexpected input">
+[Error [ERR_TEST_FAILURE]: boom: unexpected input] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: Error: boom: unexpected input
+      at TestContext.&lt;anonymous> (file:///project/test/sample.test.mjs:17:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+}
+		</failure>
+	</testcase>
+	<testcase name="no section here" time="0.000073" classname="test" file="/project/test/sample.test.mjs"/>
+	<testsuite name="[process.redirect]" time="0.001238" disabled="0" errors="0" tests="2" failures="1" skipped="0" timestamp="2026-12-14T10:42:58.889Z" hostname="i7-nix-xps">
+		<testcase name="[process.redirect] stops after 3 redirects" time="0.000931" classname="[process.redirect]" file="/project/test/sample.test.mjs" failure="Expected values to be strictly deep-equal:&#10;+ actual - expected&#10;&#10;  {&#10;+   redirects: 4&#10;-   redirects: 3&#10;  }&#10;">
+			<failure type="testCodeFailure" message="Expected values to be strictly deep-equal:&#10;+ actual - expected&#10;&#10;  {&#10;+   redirects: 4&#10;-   redirects: 3&#10;  }">
+Error [ERR_TEST_FAILURE]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   redirects: 4
+-   redirects: 3
+  }
+
+    at new Promise (&lt;anonymous>)
+    at Array.map (&lt;anonymous>) {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   redirects: 4
+  -   redirects: 3
+    }
+  
+      at TestContext.&lt;anonymous> (file:///project/test/sample.test.mjs:24:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (&lt;anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (&lt;anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { redirects: 4 },
+    expected: { redirects: 3 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+}
+			</failure>
+		</testcase>
+		<testcase name="[process.redirect] keeps the chain" time="0.000076" classname="[process.redirect]" file="/project/test/sample.test.mjs"/>
+	</testsuite>
+	<!-- tests 8 -->
+	<!-- suites 1 -->
+	<!-- pass 3 -->
+	<!-- fail 3 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 1 -->
+	<!-- todo 1 -->
+	<!-- duration_ms 61.711273 -->
+</testsuites>
