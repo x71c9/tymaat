@@ -60,7 +60,7 @@ An unknown key or section is a warning with the closest known name; a wrong valu
 
 | Key | Default | Meaning |
 |---|---|---|
-| `scope` | `minimal` | `minimal`: the agent writes only what the specification asks; what it does not say (limits, validation, error handling) stays out and is listed under "To specify". `complete`: the agent also completes what the specification leaves to it, with prudent defaults recorded as decisions. `tym build --minimal` or `--complete` overrides it for one build. |
+| `scope` | `minimal` | `minimal`: the agent writes only what the specification asks; what it does not say (limits, validation, error handling) stays out and is listed under "To specify". `complete`: the agent also completes what the specification leaves to it, with prudent defaults recorded as decisions. `tym build --scope minimal` or `--scope complete` overrides it for one build. |
 
 ## [format]
 

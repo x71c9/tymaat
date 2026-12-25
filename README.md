@@ -38,8 +38,9 @@ arm64) are attached to each
 [release](https://github.com/x71c9/tymaat/releases):
 
 ```sh
+curl -LO https://github.com/x71c9/tymaat/releases/download/v0.1.0/tym-0.1.0-x86_64-unknown-linux-musl.tar.gz
 tar -xzf tym-0.1.0-x86_64-unknown-linux-musl.tar.gz
-install -m 755 tym ~/.local/bin/
+install -m 755 tym-0.1.0-x86_64-unknown-linux-musl/tym ~/.local/bin/
 ```
 
 From the source, with Rust 1.88 or newer:
