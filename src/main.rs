@@ -10,7 +10,7 @@ use tymaat::config::Scope;
 use tymaat::outcome::Outcome;
 use tymaat::report;
 
-/// Develops software with an AI agent from a hand-written, sectioned
+/// Develops software with an AI agent from a human-written, sectioned
 /// specification in .ty files.
 #[derive(Parser)]
 #[command(version, name = "tym", max_term_width = 80)]

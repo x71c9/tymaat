@@ -327,7 +327,7 @@ pub fn merge(dir: &Path, branch: &str, message: Option<&str>) -> Res<()> {
   Err(Fail::usage(
     branch,
     format!("the merge has conflicts in: {conflicts}; it was cancelled"),
-    "the branch is kept: merge it by hand with git merge, or discard it with \
+    "the branch is kept: merge it with git merge, or discard it with \
      tym discard and build again",
   ))
 }

@@ -86,7 +86,7 @@ fn a_discarded_build_changes_nothing() {
 }
 
 #[test]
-fn a_kept_build_is_merged_later_with_the_commits_by_hand() {
+fn a_kept_build_is_merged_later_with_the_human_commits() {
   let project = Project::new("minimal");
   let all = expect(&project.tym(&["build", "--keep"]), 0);
   assert!(all.contains("You are on tym/build-"), "{all}");
@@ -95,11 +95,13 @@ fn a_kept_build_is_merged_later_with_the_commits_by_hand() {
     "src/greet.mjs",
     "export const greet = (n) => `Hello, ${n}!`;\n",
   );
-  project.commit("fix: greet by hand");
+  project.commit("fix: greet");
   let all = expect(&project.tym(&["merge"]), 0);
-  assert!(all.contains("1 commit by hand after the build"), "{all}");
+  assert!(all.contains("1 commit by a human after the build"), "{all}");
   assert!(all.contains("file: src/greet.mjs"), "{all}");
-  assert!(all.contains("tym test  to run all the tests with the commits"));
+  assert!(
+    all.contains("tym test  to run all the tests with the human commits")
+  );
   assert_eq!(project.branch(), "master");
   assert!(project.builds().is_empty());
   assert!(project.read("src/greet.mjs").contains("${n}"));

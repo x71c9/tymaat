@@ -328,7 +328,7 @@ fn changes_outside_the_specification_are_ignored() {
 #[test]
 fn an_edit_in_the_editor_goes_into_the_proposal() {
   let project = Project::new("minimal");
-  let script = editor(&project, "printf 'Written by hand.\\n' >> \"$f\"");
+  let script = editor(&project, "printf 'Written by a human.\\n' >> \"$f\"");
   let Some((all, code)) = propose(
     &project,
     &["blank names"],
@@ -340,9 +340,9 @@ fn an_edit_in_the_editor_goes_into_the_proposal() {
   };
   assert_eq!(code, 0, "{all}");
   let main = project.read(MAIN);
-  // the first proposal, edited: its change and the line added by hand
+  // the first proposal, edited: its change and the line added by a human
   assert!(main.contains("An empty or blank name gives"), "{main}");
-  assert!(main.ends_with("Written by hand.\n"), "{main}");
+  assert!(main.ends_with("Written by a human.\n"), "{main}");
   // the second, still to decide when w was pressed: not written
   assert!(!main.contains("A blank name gives Bye"), "{main}");
   // the editor opened at the line of the proposal, on a .ty file

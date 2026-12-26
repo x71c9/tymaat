@@ -1,4 +1,4 @@
-//! tymaat: develop software with an AI agent from a hand-written,
+//! tymaat: develop software with an AI agent from a human-written,
 //! sectioned specification.
 
 pub mod agent;

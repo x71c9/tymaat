@@ -281,7 +281,7 @@ pub fn show(
   );
   report::next(
     "tym test",
-    "after fixing the code by hand, or the section and then tym build",
+    "after a human fix of the code, or of the section and then tym build",
   );
   Outcome::ChecksFailed
 }

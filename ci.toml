@@ -1,6 +1,6 @@
 crate_name  = "tymaat"
 binary_name = "tymaat"
-pkgdesc     = "Develops software with an AI agent from a hand-written, sectioned specification"
+pkgdesc     = "Develops software with an AI agent from a human-written, sectioned specification"
 
 # Shell completions: `tymaat completion <bash|zsh|fish>`, for both names
 has_shell_completions = "true"

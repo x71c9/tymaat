@@ -3,7 +3,7 @@
 `tym lsp` is a language server for the `.ty` files: any editor that speaks
 the Language Server Protocol uses it. `tym setup` finds the editors on the
 machine and installs the files of this folder for them; the sections below
-describe what it does, for an installation by hand.
+describe what it does, for a manual installation.
 
 | Feature | How |
 |---|---|
