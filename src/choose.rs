@@ -157,9 +157,18 @@ pub fn select(
 
 /// A yes or no question, no by default; `None` with Esc.
 pub fn confirm(prompt: &str, fix: &str) -> Res<Option<bool>> {
+  confirm_with(prompt, false, fix)
+}
+
+/// A yes or no question with its default; `None` with Esc.
+pub fn confirm_with(
+  prompt: &str,
+  default: bool,
+  fix: &str,
+) -> Res<Option<bool>> {
   dialoguer::Confirm::with_theme(&Picker::new())
     .with_prompt(prompt)
-    .default(false)
+    .default(default)
     .interact_opt()
     .map_err(|e| terminal_error(e, fix))
 }

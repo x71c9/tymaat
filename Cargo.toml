@@ -7,9 +7,24 @@ rust-version = "1.88"
 description = "Command-line tool that drives an AI agent from a hand-written, sectioned specification"
 repository = "https://github.com/x71c9/tymaat"
 license = "MIT"
+readme = "README.md"
+keywords = ["ai", "agent", "specification", "cli", "lsp"]
+categories = ["command-line-utilities", "development-tools"]
+include = [
+  "/src/**",
+  "/prompts/**",
+  "/editors/neovim/**",
+  "/editors/vim/**",
+  "/editors/emacs/**",
+  "/editors/helix/**",
+  "/docs/**",
+  "/README.md",
+  "/LICENSE",
+  "/CHANGELOG.md",
+]
 
 [[bin]]
-name = "tym"
+name = "tymaat"
 path = "src/main.rs"
 
 [dependencies]
@@ -28,6 +43,7 @@ sha2 = "0.10"
 lsp-server = "0.10"
 crossbeam-channel = "0.5"
 url = "2"
+clap_complete = { version = "4.6.12", features = ["unstable-dynamic"] }
 
 [dev-dependencies]
 tempfile = "3"

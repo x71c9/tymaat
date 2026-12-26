@@ -1,21 +1,32 @@
 {
   "name": "tymaat",
   "displayName": "tymaat",
-  "description": "Colors, go to definition of [[...]] and errors of the .ty files of tymaat, from tym lsp.",
+  "description": "Colors, go to definition of [[...]], hover, references and the errors of the .ty files of tymaat, from tym lsp.",
   "version": "0.1.0",
   "publisher": "x71c9",
   "license": "MIT",
+  "homepage": "https://github.com/x71c9/tymaat",
   "repository": {
     "type": "git",
     "url": "https://github.com/x71c9/tymaat"
   },
+  "bugs": {
+    "url": "https://github.com/x71c9/tymaat/issues"
+  },
+  "keywords": [
+    "tymaat",
+    "specification",
+    "ai",
+    "agent",
+    "lsp"
+  ],
   "engines": {
     "vscode": "^1.82.0"
   },
   "categories": [
     "Programming Languages"
   ],
-  "main": "./extension.js",
+  "main": "./dist/extension.js",
   "activationEvents": [],
   "contributes": {
     "languages": [
@@ -35,18 +46,28 @@
       "properties": {
         "tymaat.path": {
           "type": "string",
-          "default": "tym",
-          "description": "Path of the tym binary that runs `tym lsp`."
+          "default": "",
+          "description": "Path of the binary that runs `tym lsp`; empty to look for tym or tymaat in PATH and in the usual folders."
         }
       }
     },
     "configurationDefaults": {
       "[tymaat]": {
-        "editor.semanticHighlighting.enabled": true
+        "editor.semanticHighlighting.enabled": true,
+        "editor.wordWrap": "on"
       }
     }
   },
+  "scripts": {
+    "bundle": "esbuild extension.js --bundle --minify --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
+    "package": "npm run bundle && vsce package --no-dependencies --out tymaat.vsix"
+  },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.24.0",
+    "ovsx": "^1.5.0"
   }
 }
