@@ -24,12 +24,8 @@ include = [
 ]
 
 [[bin]]
-name = "tym"
-path = "src/main.rs"
-
-[[bin]]
 name = "tymaat"
-path = "src/bin/tymaat.rs"
+path = "src/main.rs"
 
 [dependencies]
 anstream = "1"

@@ -9,7 +9,8 @@
 - `tym completion <bash|zsh|fish>`: completion of commands, options and of
   the values of the project (names of `tym run`, builds, kept branches,
   `.ty` files).
-- The binary has two names, `tymaat` and `tym`.
+- Two names: the binary `tymaat` and the link `tym`, installed by the
+  packages and, after `cargo install`, by `tymaat setup`.
 - Extension of VS Code ready for the marketplaces, plugin of the JetBrains
   IDEs, files for Vim and Emacs.
 - Releases with the pipeline `ci-rust`: crates.io, Homebrew, AUR and NUR.

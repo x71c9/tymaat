@@ -8,7 +8,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
-pub const TYM: &str = env!("CARGO_BIN_EXE_tym");
+pub const TYM: &str = env!("CARGO_BIN_EXE_tymaat");
 
 pub fn fixtures() -> PathBuf {
   Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")

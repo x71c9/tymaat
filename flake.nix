@@ -23,13 +23,15 @@
           # the tests need a terminal, git and a fake agent: they run in
           # the development shell, not in the sandbox of the build
           doCheck = false;
-          # the completion registers both names, tym and tymaat
+          # one binary; tym is a link to it, and the completion registers
+          # both names
           postInstall = ''
+            ln -s tymaat $out/bin/tym
             for name in tym tymaat; do
               installShellCompletion --cmd $name \
-                --bash <($out/bin/tym completion bash) \
-                --zsh <($out/bin/tym completion zsh) \
-                --fish <($out/bin/tym completion fish)
+                --bash <($out/bin/tymaat completion bash) \
+                --zsh <($out/bin/tymaat completion zsh) \
+                --fish <($out/bin/tymaat completion fish)
             done
             install -Dm644 editors/neovim/tymaat.lua \
               $out/share/nvim/site/plugin/tymaat.lua

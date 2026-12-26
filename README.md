@@ -33,8 +33,8 @@ still change between versions.
 
 ## Install
 
-The binary has two names, `tymaat` and the short `tym`: the same program.
-The packages install both, with the completion of bash, zsh and fish.
+The binary is `tymaat`; the packages also install the short name `tym`, a
+link to it, with the completion of bash, zsh and fish for both names.
 
 Homebrew (macOS and Linux):
 
@@ -58,9 +58,11 @@ Cargo, with Rust 1.88 or newer:
 cargo install --locked tymaat
 ```
 
+Cargo installs only `tymaat`; `tymaat setup` adds `tym` next to it.
+
 Prebuilt binaries for Linux (x86_64, aarch64) and macOS (x86_64, arm64) are
 attached to each [release](https://github.com/x71c9/tymaat/releases); the
-archive holds `tymaat`, and `tym setup` adds `tym` next to it:
+archive holds `tymaat`, and `tymaat setup` adds `tym` next to it:
 
 ```sh
 curl -LO https://github.com/x71c9/tymaat/releases/latest/download/tymaat-x86_64-unknown-linux-gnu.tar.gz
