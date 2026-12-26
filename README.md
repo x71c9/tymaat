@@ -33,27 +33,71 @@ still change between versions.
 
 ## Install
 
-Prebuilt binaries for Linux (x86_64, aarch64, static) and macOS (x86_64,
-arm64) are attached to each
-[release](https://github.com/x71c9/tymaat/releases):
+The binary has two names, `tymaat` and the short `tym`: the same program.
+The packages install both, with the completion of bash, zsh and fish.
+
+Homebrew (macOS and Linux):
 
 ```sh
-curl -LO https://github.com/x71c9/tymaat/releases/download/v0.1.0/tym-0.1.0-x86_64-unknown-linux-musl.tar.gz
-tar -xzf tym-0.1.0-x86_64-unknown-linux-musl.tar.gz
-install -m 755 tym-0.1.0-x86_64-unknown-linux-musl/tym ~/.local/bin/
+brew install x71c9/x71c9/tymaat
 ```
 
-From the source, with Rust 1.88 or newer:
+Arch Linux, from the AUR: `tymaat` (built from the source) or `tymaat-bin`.
 
-```sh
-cargo install --locked --git https://github.com/x71c9/tymaat
-```
-
-With Nix:
+Nix, from [NUR](https://github.com/x71c9/nur-packages)
+(`nur.repos.x71c9.tymaat`) or from the flake of this repository, which also
+installs the Neovim, Vim and Emacs files:
 
 ```sh
 nix profile install github:x71c9/tymaat
 ```
+
+Cargo, with Rust 1.88 or newer:
+
+```sh
+cargo install --locked tymaat
+```
+
+Prebuilt binaries for Linux (x86_64, aarch64) and macOS (x86_64, arm64) are
+attached to each [release](https://github.com/x71c9/tymaat/releases); the
+archive holds `tymaat`, and `tym setup` adds `tym` next to it:
+
+```sh
+curl -LO https://github.com/x71c9/tymaat/releases/latest/download/tymaat-x86_64-unknown-linux-gnu.tar.gz
+tar -xzf tymaat-x86_64-unknown-linux-gnu.tar.gz
+install -m 755 tymaat ~/.local/bin/
+```
+
+### Shell and editors
+
+```sh
+tym setup
+```
+
+`tym setup` finds the shells (bash, zsh, fish) and the editors on the
+machine, lists what it will write, and applies it after one confirmation:
+
+| Found | Installed |
+|---|---|
+| bash, zsh | a block in `~/.bashrc` (`~/.bash_profile` on macOS) or `~/.zshrc` that loads the completion |
+| fish | `~/.config/fish/completions/tym.fish` and `tymaat.fish` |
+| Neovim | `~/.local/share/nvim/site/plugin/tymaat.lua`, loaded at start: colors and language server (Neovim 0.11 or later) |
+| Vim | `~/.vim/ftdetect`, `syntax` and `plugin`: colors, and the language server with vim-lsp |
+| VS Code, VSCodium, Cursor, Windsurf | the extension `x71c9.tymaat`, from the marketplace or from the release |
+| Helix | a block in `~/.config/helix/languages.toml` |
+| Emacs | `tymaat-mode.el` and a line in the init file: colors, and the language server with eglot |
+| JetBrains IDEs | the instruction to install the plugin `tymaat` from the Marketplace |
+
+A file that cannot be changed, such as a `.bashrc` written by Nix, is left as
+it is, and the lines to add to its configuration are printed. Before a file
+of the user changes, a copy goes to `~/.config/tymaat/backups/`.
+`tym setup --dry-run` only lists the changes; `tym setup --remove` takes
+away everything it installed.
+
+The completion offers the commands and options, and the values of the
+project in the current folder: the names of `tym run`, the builds of
+`tym show` and `tym rollback`, the kept branches of `tym merge` and
+`tym discard`, the `.ty` files of `tym format`.
 
 ## Quick start
 
@@ -102,6 +146,8 @@ farewell(name) returns the text of [[greet]] with "Hello" replaced by "Bye".
 | `tym format` | Rewrites the layout of the `.ty` files (width, blank lines, spaces). |
 | `tym propose` | Experimental: turns a problem (text, log, screenshot) into at most 3 short changes to the specification, accepted one by one. |
 | `tym lsp` | Language server of the `.ty` files for editors. |
+| `tym setup` | Installs the completion of the shells and the support of the editors found; `--remove` takes it away. |
+| `tym completion <shell>` | Prints the completion of bash, zsh or fish, for `tym` and `tymaat`. |
 
 `tym <command> --help` describes the options of each command.
 
@@ -175,13 +221,13 @@ logged in `.git/tym/`: logs and tickets may contain secrets.
 
 `tym lsp` gives colors, go to definition of `[[...]]`, hover, references,
 completion, diagnostics and formatting to any editor with the Language
-Server Protocol. Configurations for Neovim, Helix and VS Code are in
+Server Protocol. `tym setup` installs it in the editors found; the files
+for Neovim, Vim, VS Code, the JetBrains IDEs, Helix and Emacs are in
 [editors/](editors/README.md).
 
 ## Roadmap
 
-- Completion of the commands in bash, zsh and fish.
-- Ready-made language server setup for more editors.
+- An extension for Zed, with a tree-sitter grammar of the `.ty` files.
 - Codex as an agent, besides Claude Code.
 - `tym discard --archive`, to keep a discarded build as a tag.
 - Integration tests against a deployed environment.

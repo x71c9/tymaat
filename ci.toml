@@ -1,0 +1,11 @@
+crate_name  = "tymaat"
+binary_name = "tymaat"
+pkgdesc     = "Develops software with an AI agent from a hand-written, sectioned specification"
+
+# Shell completions: `tymaat completion <bash|zsh|fish>`, for both names
+has_shell_completions = "true"
+
+# The short name of the command, installed as a link to the binary
+bin_aliases = "tym"
+
+homebrew_caveats = "tym setup installs the completion of the shell and the support of the .ty files in the editors found."

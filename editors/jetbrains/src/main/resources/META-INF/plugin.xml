@@ -1,0 +1,28 @@
+<idea-plugin>
+  <id>com.x71c9.tymaat</id>
+  <name>tymaat</name>
+  <vendor url="https://github.com/x71c9/tymaat">x71c9</vendor>
+  <description><![CDATA[
+    Support of the <code>.ty</code> files of
+    <a href="https://github.com/x71c9/tymaat">tymaat</a>, from its language
+    server <code>tym lsp</code>: colors of titles, references and parts, go
+    to definition of <code>[[path]]</code>, hover with the text of the
+    section, references, completion of the paths after <code>[[</code>,
+    the errors of <code>tym check</code> and formatting as
+    <code>tym format</code>. tymaat must be installed.
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.lsp</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType
+        name="tymaat"
+        implementationClass="com.x71c9.tymaat.TymaatFileType"
+        fieldName="INSTANCE"
+        language="tymaat"
+        extensions="ty"/>
+    <platform.lsp.serverSupportProvider
+        implementation="com.x71c9.tymaat.TymaatLspServerSupportProvider"/>
+  </extensions>
+</idea-plugin>

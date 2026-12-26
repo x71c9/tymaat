@@ -1,7 +1,9 @@
 # Editors
 
 `tym lsp` is a language server for the `.ty` files: any editor that speaks
-the Language Server Protocol uses it, with a few lines of configuration.
+the Language Server Protocol uses it. `tym setup` finds the editors on the
+machine and installs the files of this folder for them; the sections below
+describe what it does, for an installation by hand.
 
 | Feature | How |
 |---|---|
@@ -32,30 +34,63 @@ The types are chosen by meaning; the colors come from the theme of the
 editor. The colors change nothing for tym: only titles, references and
 `--- examples` have a meaning.
 
+Every integration looks for the binary as `tym` or `tymaat` in `PATH`, then
+in `~/.local/bin`, `~/.cargo/bin` and the other usual folders: an editor
+started from the desktop may not see the `PATH` of the shell.
+
 ## Neovim 0.11 or later
 
-```lua
-dofile("/path/to/tymaat/editors/neovim/tymaat.lua")
-```
+`neovim/tymaat.lua` goes to `~/.local/share/nvim/site/plugin/`, a folder
+that Neovim loads at start; the Nix package installs it in
+`share/nvim/site/plugin/`. It can also be loaded from `init.lua` with
+`dofile("/path/to/tymaat.lua")`.
 
 Go to definition with `Ctrl-]`, or `Ctrl` and click with the mouse on;
 hover with `K`; references with `grr`.
 
-## VS Code
+## Vim
+
+`vim/ftdetect`, `vim/syntax` and `vim/plugin` go to the same folders under
+`~/.vim/`: the `.ty` files get their colors, and with
+[vim-lsp](https://github.com/prabirshrestha/vim-lsp) the language server.
+
+## VS Code, VSCodium, Cursor, Windsurf
+
+The extension `x71c9.tymaat` is published on the Visual Studio Marketplace
+and on Open VSX, and attached to each release as `tymaat-<version>.vsix`.
+From the source:
 
 ```sh
 cd editors/vscode
-npm install
-npx @vscode/vsce package
-code --install-extension tymaat-0.1.0.vsix
+npm ci
+npm run package
+code --install-extension tymaat.vsix
 ```
 
-Go to definition with `Ctrl` and click, or `F12`. The binary must be in
-`PATH`, or its path set in `tymaat.path`.
+Go to definition with `Ctrl` and click, or `F12`. The setting `tymaat.path`
+sets the binary explicitly.
+
+## JetBrains IDEs
+
+The plugin `tymaat`, in `jetbrains/`, uses the LSP API of the platform:
+IntelliJ IDEA, WebStorm, PhpStorm, PyCharm, RubyMine, CLion, GoLand, Rider,
+RustRover and DataGrip, from 2025.2. It is published on the JetBrains
+Marketplace and attached to each release as a zip; from the source, with
+JDK 21 and Gradle 9: `gradle buildPlugin` in `jetbrains/`, then Settings,
+Plugins, Install Plugin from Disk.
 
 ## Helix
 
-Lines for `~/.config/helix/languages.toml` in `helix/languages.toml`.
+The lines of `helix/languages.toml` go to `~/.config/helix/languages.toml`.
+
+## Emacs 29 or later
+
+`emacs/tymaat-mode.el` defines `tymaat-mode` for the `.ty` files, with
+colors, and starts the language server with eglot:
+
+```elisp
+(load "/path/to/tymaat-mode")
+```
 
 ## Other editors
 

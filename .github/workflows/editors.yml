@@ -1,0 +1,81 @@
+---
+# Builds the extension of VS Code and the plugin of the JetBrains IDEs for
+# each release, attaches them to the release, and publishes them on the
+# marketplaces. The Visual Studio Marketplace and Open VSX use trusted
+# publishing (OIDC, registered for the publisher x71c9, this repository and
+# this file), with no token; the JetBrains Marketplace uses JETBRAINS_TOKEN,
+# and without it the plugin is only attached to the release.
+name: Editors
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release, such as v0.2.0
+        required: true
+permissions:
+  contents: write
+jobs:
+  vscode:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+      - run: npm ci
+      - name: Version of the release
+        run: npm version "${TAG#v}" --no-git-tag-version --allow-same-version
+      - run: npm run package
+      - name: Attach to the release
+        run: |
+          cp tymaat.vsix "tymaat-${TAG#v}.vsix"
+          gh release upload "$TAG" "tymaat-${TAG#v}.vsix" --clobber
+      - name: Publish on the Visual Studio Marketplace
+        run: npx vsce publish --oidc --packagePath tymaat.vsix
+      - name: Publish on Open VSX
+        run: npx ovsx publish tymaat.vsix --trusted-publishing
+
+  jetbrains:
+    name: JetBrains plugin
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      PUBLISH_TOKEN: ${{ secrets.JETBRAINS_TOKEN }}
+    defaults:
+      run:
+        working-directory: editors/jetbrains
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: current
+      - name: Build the plugin
+        run: gradle buildPlugin -PpluginVersion="${TAG#v}"
+      - name: Attach to the release
+        run: gh release upload "$TAG" build/distributions/tymaat-*.zip --clobber
+      - name: Publish on the JetBrains Marketplace
+        if: env.PUBLISH_TOKEN != ''
+        run: gradle publishPlugin -PpluginVersion="${TAG#v}"
