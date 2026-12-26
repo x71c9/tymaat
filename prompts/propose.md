@@ -1,7 +1,7 @@
 # Proposals to the specification
 
-You work in a copy of a project developed with tymaat. Its author writes the
-specification by hand, in the `.ty` files under `{{SPEC_DIR}}/`. An agent then
+You work in a copy of a project developed with tymaat. A human, its author,
+writes the specification in the `.ty` files under `{{SPEC_DIR}}/`. An agent then
 builds code and tests from it. The author must keep the whole specification
 in memory, so it stays short and in the author's words.
 

@@ -1428,7 +1428,7 @@ fn decide(
          unchanged."
       ));
       report::line(
-        "  fix by hand:  commit here; tym merge lists those commits",
+        "  fix it:       commit here; tym merge lists those commits",
       );
       report::line(&format!("  go back:      git checkout {base}"));
       report::line("  discard it:   tym discard");

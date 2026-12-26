@@ -8,7 +8,7 @@
 //! between two marker lines is added, so that it can be found again and
 //! removed, and a copy of the file is kept first. A file that the user
 //! cannot change, such as one written by Nix, is left as it is and the
-//! lines to add by hand are printed.
+//! lines to add manually are printed.
 
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
@@ -132,7 +132,7 @@ pub enum Step {
   Extension { program: PathBuf, what: String },
   /// A link with the other name of the binary, next to it.
   Link { path: PathBuf, target: PathBuf },
-  /// Something to do by hand, with the instruction.
+  /// Something to do manually, with the instruction.
   Manual { what: String, how: String },
 }
 
@@ -142,7 +142,7 @@ pub enum Status {
   New,
   Update,
   Same,
-  ByHand,
+  Manual,
 }
 
 /// What was found and what to do.
@@ -222,7 +222,7 @@ fn not_writable(path: &Path) -> Option<String> {
   }
 }
 
-/// A block in `path`, or the lines to add by hand when the file cannot be
+/// A block in `path`, or the lines to add manually when the file cannot be
 /// changed.
 fn block_or_manual(
   m: &Machine,
@@ -550,7 +550,7 @@ pub fn status(step: &Step) -> Status {
         Status::New
       }
     }
-    Step::Manual { .. } => Status::ByHand,
+    Step::Manual { .. } => Status::Manual,
   }
 }
 
@@ -560,7 +560,7 @@ fn describe(m: &Machine, step: &Step, status: Status) -> String {
     Status::New => ("new", ADDED),
     Status::Update => ("update", CHANGED),
     Status::Same => ("same", NOTE),
-    Status::ByHand => ("by hand", WARNING),
+    Status::Manual => ("manual", WARNING),
   };
   let (target, what) = match step {
     Step::File { path, what, .. } => (m.shown(path), what.clone()),
@@ -650,7 +650,7 @@ fn apply(m: &Machine, step: &Step) -> Result<Option<String>, Problem> {
         Problem::error(
           program.display().to_string(),
           format!("cannot start: {e}"),
-          format!("install the {what} by hand: {EXTENSION}"),
+          format!("install the {what} manually: {EXTENSION}"),
         )
       })?;
       // not in the marketplace of this editor: the package of the release
@@ -904,7 +904,7 @@ fn remove(m: &Machine, options: &Options) -> Res<Outcome> {
           Problem::error(
             program.to_string(),
             format!("cannot start: {e}"),
-            format!("uninstall {EXTENSION} from the editor by hand"),
+            format!("uninstall {EXTENSION} from the editor manually"),
           )
         }),
       _ => Ok(()),

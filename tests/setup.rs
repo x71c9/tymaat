@@ -142,7 +142,7 @@ fn a_file_that_cannot_be_changed_gets_the_lines_to_add_by_hand() {
   let path = m.file(".bashrc");
   fs::set_permissions(&path, fs::Permissions::from_mode(0o444)).unwrap();
   let all = text(&m.setup(&["--yes"]));
-  assert!(all.contains("by hand"), "{all}");
+  assert!(all.contains("manual"), "{all}");
   assert!(all.contains("~/.bashrc is read-only"), "{all}");
   assert!(all.contains("tym completion bash"), "{all}");
   assert_eq!(m.read(".bashrc"), "export A=1\n");

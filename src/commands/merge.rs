@@ -99,7 +99,7 @@ pub fn merge(dir: &Path, named: Option<&str>, force: bool) -> Res<Outcome> {
     report::problems(&[Problem::warning(
       &branch,
       format!(
-        "{} by hand after the build",
+        "{} by a human after the build",
         report::plural(manual.len(), "commit", "commits")
       ),
       "the agent may undo them at the next build of the same sections: \
@@ -132,9 +132,9 @@ pub fn merge(dir: &Path, named: Option<&str>, force: bool) -> Res<Outcome> {
     "{GOOD}Accepted{forced}: {branch} is now in {base} ({short}).{GOOD:#}"
   ));
   report::problems(&crate::dependencies::install(&root));
-  // the build ran the tests already; commits by hand were not tested
+  // the build ran the tests already; human commits were not tested
   if !manual.is_empty() {
-    report::next("tym test", "to run all the tests with the commits by hand");
+    report::next("tym test", "to run all the tests with the human commits");
   }
   Ok(Outcome::Ok)
 }

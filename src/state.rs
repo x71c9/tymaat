@@ -150,7 +150,7 @@ fn read_rows(
   let Some(version) = version else {
     warnings.push(Problem::warning(
       &label,
-      "written by the trial scripts or by hand, ignored",
+      "written by the trial scripts or edited, ignored",
       "the next tym build rebuilds every section",
     ));
     return Ok(None);

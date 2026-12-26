@@ -88,7 +88,7 @@ fn rollback_refuses_uncommitted_changes_and_unknown_builds() {
   two_builds(&project);
   expect(&project.tym(&["rollback", "-3", "--yes"]), 2);
   expect(&project.tym(&["rollback", "1999", "--yes"]), 2);
-  project.write("spec/main.ty", "[greet]\nchanged by hand\n");
+  project.write("spec/main.ty", "[greet]\nchanged by a human\n");
   let all = expect(&project.tym(&["rollback", "-2", "--yes"]), 2);
   assert!(all.contains("uncommitted changes"), "{all}");
 }
