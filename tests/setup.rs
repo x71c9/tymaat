@@ -15,12 +15,15 @@ struct Machine {
 }
 
 impl Machine {
-  /// A home and a `bin` folder with fake programs named `programs`.
+  /// A home and a `bin` folder with fake programs named `programs`, and
+  /// `tym` already in `PATH`: otherwise setup would link `tym` next to the
+  /// binary of the tests, shared by tests that run at the same time.
   fn new(programs: &[&str]) -> Self {
     let dir = tempfile::tempdir().unwrap();
     let machine = Self { dir };
     fs::create_dir_all(machine.home()).unwrap();
     fs::create_dir_all(machine.bin()).unwrap();
+    machine.program("tym", "exit 0");
     for name in programs {
       machine.program(name, "exit 0");
     }
