@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Codeless language module of BBEdit 14 or later for the .ty files of
+  tymaat: colors, sections in the function menu, comments with ";", and the
+  language server "tymaat lsp". BBEdit starts the server from a desktop
+  session, whose PATH may lack the usual folders of the binary: the shell
+  adds them.
+-->
+<plist version="1.0">
+<dict>
+	<key>BBEditDocumentType</key>
+	<string>CodelessLanguageModule</string>
+	<key>BBLMLanguageDisplayName</key>
+	<string>tymaat</string>
+	<key>BBLMLanguageCode</key>
+	<string>tyMT</string>
+	<key>BBLMPreferredFilenameExtension</key>
+	<string>ty</string>
+	<key>BBLMSuffixMap</key>
+	<array>
+		<dict>
+			<key>BBLMLanguageSuffix</key>
+			<string>.ty</string>
+		</dict>
+	</array>
+	<key>BBLMColorsSyntax</key>
+	<true/>
+	<key>BBLMIsCaseSensitive</key>
+	<true/>
+	<key>BBLMScansFunctions</key>
+	<true/>
+	<key>BBLMCanSpellCheckCodeRuns</key>
+	<true/>
+	<key>BBLMCommentLineDefault</key>
+	<string>;</string>
+	<key>Language Features</key>
+	<dict>
+		<key>Identifier and Keyword Character Class</key>
+		<string>A-Za-z0-9_\-.</string>
+		<key>Comment Pattern</key>
+		<string><![CDATA[(?m:^;.*$)]]></string>
+		<key>String Pattern</key>
+		<string><![CDATA[`[^`\r\n]*`]]></string>
+		<key>Keyword Pattern</key>
+		<string><![CDATA[(?mx: ^---(?:[ \t][^\r\n]*)?$ | \[\[[A-Za-z0-9._-]+\]\] )]]></string>
+		<key>Function Pattern</key>
+		<string><![CDATA[(?mx: (?P<function> ^\[ (?P<function_name> [A-Za-z0-9._-]+ ) \] [ \t]* $ ) )]]></string>
+	</dict>
+	<key>BBLMLanguageServerInfo</key>
+	<dict>
+		<key>ServerCommand</key>
+		<string>/bin/sh</string>
+		<key>ServerArguments</key>
+		<array>
+			<string>-c</string>
+			<string>export PATH="$PATH:$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin"; exec tymaat lsp</string>
+		</array>
+		<key>ServerLanguageID</key>
+		<string>tymaat</string>
+	</dict>
+</dict>
+</plist>

@@ -28,6 +28,7 @@ const VIM_SYNTAX: &str = include_str!("../editors/vim/syntax/tymaat.vim");
 const VIM_PLUGIN: &str = include_str!("../editors/vim/plugin/tymaat.vim");
 const EMACS: &str = include_str!("../editors/emacs/tymaat-mode.el");
 const HELIX: &str = include_str!("../editors/helix/languages.toml");
+const BBEDIT: &str = include_str!("../editors/bbedit/tymaat.plist");
 
 const BASH_LINE: &str =
   "command -v tym >/dev/null 2>&1 && eval \"$(tym completion bash)\"";
@@ -415,6 +416,17 @@ pub fn plan(m: &Machine) -> Plan {
       how: "in the IDE: Settings, Plugins, Marketplace, search tymaat, \
             Install"
         .to_string(),
+    });
+  }
+  let bbedit_mac = PathBuf::from("/Applications/BBEdit.app");
+  if m.find(&["bbedit"]).is_some() || (m.macos && bbedit_mac.is_dir()) {
+    editors.push("BBEdit");
+    steps.push(Step::File {
+      path: m.home.join(
+        "Library/Application Support/BBEdit/Language Modules/tymaat.plist",
+      ),
+      content: BBEDIT.to_string(),
+      what: "language module of BBEdit, loaded at its next start".to_string(),
     });
   }
   if m.find(&["hx", "helix"]).is_some() {

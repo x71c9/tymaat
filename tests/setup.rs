@@ -15,12 +15,15 @@ struct Machine {
 }
 
 impl Machine {
-  /// A home and a `bin` folder with fake programs named `programs`.
+  /// A home and a `bin` folder with fake programs named `programs`, and
+  /// `tym` already in `PATH`: otherwise setup would link `tym` next to the
+  /// binary of the tests, shared by tests that run at the same time.
   fn new(programs: &[&str]) -> Self {
     let dir = tempfile::tempdir().unwrap();
     let machine = Self { dir };
     fs::create_dir_all(machine.home()).unwrap();
     fs::create_dir_all(machine.bin()).unwrap();
+    machine.program("tym", "exit 0");
     for name in programs {
       machine.program(name, "exit 0");
     }
@@ -133,6 +136,24 @@ fn shells_and_editors_are_set_up_and_removed() {
   assert!(!exists(&m.file(".config/fish/completions/tym.fish")));
   let all = text(&m.setup(&["--remove", "--yes"]));
   assert!(all.contains("Nothing to remove"), "{all}");
+}
+
+#[test]
+fn bbedit_gets_the_language_module() {
+  let m = Machine::new(&["bbedit"]);
+  let module =
+    "Library/Application Support/BBEdit/Language Modules/tymaat.plist";
+
+  let out = m.setup(&["--yes"]);
+  let all = text(&out);
+  assert_eq!(out.status.code(), Some(0), "{all}");
+  assert!(all.contains("editors  BBEdit"), "{all}");
+  let plist = m.read(module);
+  assert!(plist.contains("<string>.ty</string>"), "{plist}");
+  assert!(plist.contains("exec tymaat lsp"), "{plist}");
+
+  text(&m.setup(&["--remove", "--yes"]));
+  assert!(!exists(&m.file(module)));
 }
 
 #[test]
