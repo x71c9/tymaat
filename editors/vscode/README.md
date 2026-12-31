@@ -15,5 +15,9 @@ looked for in `PATH`, in `~/.local/bin`, `~/.cargo/bin`, `~/.nix-profile/bin`,
 `/opt/homebrew/bin` and `/usr/local/bin`; the setting `tymaat.path` sets it
 explicitly.
 
+The extension also works in Restricted Mode, in folders not trusted: there
+the value of `tymaat.path` in the settings of the workspace is ignored, so
+that a folder cannot choose the program to start.
+
 `tym setup` installs this extension in VS Code, VSCodium, Cursor and
 Windsurf when they are found.

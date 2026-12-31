@@ -100,9 +100,10 @@ Language Modules of the application support folder of BBEdit when that
 folder is elsewhere, and BBEdit loads it at its next start. It gives:
 
 - colors from the patterns of the module: comments `;` as comments, text
-  between backticks as strings, `--- name` lines and references `[[path]]`
-  as keywords; BBEdit 16 also applies the semantic tokens of the language
-  server, such as words in capitals and the start of the example lines;
+  between backticks as strings, titles `[path]` and references `[[path]]`
+  with the color of predefined names, `--- name` lines as keywords; BBEdit
+  16 also applies the semantic tokens of the language server, such as
+  words in capitals and the start of the example lines;
 - the titles `[path]` as entries of the function menu;
 - the language server `tymaat lsp`, started through `/bin/sh` with the
   usual folders of the binary added to `PATH`: go to definition, hover,

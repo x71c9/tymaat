@@ -34,6 +34,15 @@
 	<true/>
 	<key>BBLMCommentLineDefault</key>
 	<string>;</string>
+	<key>BBLMKeywordPatterns</key>
+	<array>
+		<dict>
+			<key>RunKind</key>
+			<string>com.barebones.bblm.predefined-symbol</string>
+			<key>Pattern</key>
+			<string><![CDATA[(?mx: ^\[[A-Za-z0-9._-]+\](?=[ \t]*$) | \[\[[A-Za-z0-9._-]+\]\] )]]></string>
+		</dict>
+	</array>
 	<key>Language Features</key>
 	<dict>
 		<key>Identifier and Keyword Character Class</key>
@@ -43,7 +52,7 @@
 		<key>String Pattern</key>
 		<string><![CDATA[`[^`\r\n]*`]]></string>
 		<key>Keyword Pattern</key>
-		<string><![CDATA[(?mx: ^---(?:[ \t][^\r\n]*)?$ | \[\[[A-Za-z0-9._-]+\]\] )]]></string>
+		<string><![CDATA[(?m:^---(?:[ \t][^\r\n]*)?$)]]></string>
 		<key>Function Pattern</key>
 		<string><![CDATA[(?mx: (?P<function> ^\[ (?P<function_name> [A-Za-z0-9._-]+ ) \] [ \t]* $ ) )]]></string>
 	</dict>
