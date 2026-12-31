@@ -28,6 +28,16 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode the setting tymaat.path of the workspace is ignored: only the value of the user starts a program.",
+      "restrictedConfigurations": [
+        "tymaat.path"
+      ]
+    },
+    "virtualWorkspaces": false
+  },
   "contributes": {
     "languages": [
       {
