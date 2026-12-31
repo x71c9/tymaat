@@ -379,13 +379,15 @@ pub fn run(dir: &Path, answers: Answers) -> Res<Outcome> {
   report::heading("Next");
   report::line("  1. write the specification in spec/*.ty");
   report::line("  2. tym check");
-  report::line("  3. git add -A && git commit -m \"spec: first draft\"");
   if !crate::setup::done() {
     report::line(&format!(
       "{NOTE}tym setup installs the completion of the shell and the support \
        of the editors.{NOTE:#}"
     ));
   }
-  report::next("tym build", "the agent builds every section");
+  report::next(
+    "tym build",
+    "commits the specification, then the agent builds every section",
+  );
   Ok(Outcome::Ok)
 }

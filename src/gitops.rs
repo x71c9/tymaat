@@ -98,9 +98,13 @@ pub fn head(dir: &Path) -> Res<String> {
   git(dir, &["rev-parse", "HEAD"])
 }
 
-/// The current branch; `HEAD` when detached.
+/// The current branch, also before the first commit; `HEAD` when
+/// detached.
 pub fn current_branch(dir: &Path) -> Res<String> {
-  git(dir, &["rev-parse", "--abbrev-ref", "HEAD"])
+  Ok(
+    git(dir, &["symbolic-ref", "--short", "-q", "HEAD"])
+      .unwrap_or_else(|_| "HEAD".into()),
+  )
 }
 
 /// No uncommitted change, ignored files apart.

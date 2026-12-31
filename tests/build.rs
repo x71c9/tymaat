@@ -1087,3 +1087,45 @@ fn a_failing_build_commit_discards_the_build_and_shows_the_git_error() {
   let worktrees = project.git(&["worktree", "list"]);
   assert_eq!(worktrees.lines().count(), 1, "{worktrees}");
 }
+
+/// The project of `Project::new` with its history removed: git is
+/// initialized and nothing is committed, as right after `tym init`.
+fn without_commit() -> Project {
+  let project = Project::new("minimal");
+  std::fs::remove_dir_all(project.root.join(".git")).unwrap();
+  project.git(&["init", "-q", "-b", "master"]);
+  project
+}
+
+#[test]
+fn the_first_build_offers_the_first_commit() {
+  let project = without_commit();
+  let Some((all, code)) = project.tym_in_terminal(&["build"], "\na\n") else {
+    return;
+  };
+  assert_eq!(code, 0, "{all}");
+  assert!(all.contains("Uncommitted changes\n"), "{all}");
+  assert!(all.contains("  new      spec/"), "{all}");
+  assert!(
+    all.contains("Commit message [spec: first draft]: "),
+    "{all}"
+  );
+  assert!(all.contains("Accepted"), "{all}");
+  let log = project.git(&["log", "--format=%s"]);
+  let subjects: Vec<&str> = log.lines().collect();
+  assert_eq!(subjects.len(), 2, "{log}");
+  assert!(subjects[0].starts_with("tym build "), "{log}");
+  assert_eq!(subjects[1], "spec: first draft", "{log}");
+}
+
+#[test]
+fn with_yes_a_repository_without_commit_stops_the_build() {
+  let project = without_commit();
+  let all = expect(&project.tym(&["build", "--yes"]), 2);
+  assert!(all.contains("the repository has no commit"), "{all}");
+  assert!(
+    flat(&all).contains("tym build offers to commit it"),
+    "{all}"
+  );
+  assert!(project.git(&["branch", "--list"]).is_empty());
+}
