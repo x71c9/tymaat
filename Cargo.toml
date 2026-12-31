@@ -17,6 +17,7 @@ include = [
   "/editors/vim/**",
   "/editors/emacs/**",
   "/editors/helix/**",
+  "/editors/bbedit/**",
   "/docs/**",
   "/README.md",
   "/LICENSE",
