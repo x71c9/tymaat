@@ -181,6 +181,10 @@ text, data included.
   and `---` alone ends it. `--- examples` holds examples written by the
   developer: the agent turns them into tests, and `tym test` checks that the
   tests depend on them.
+- A line that starts with `;` is a comment for human readers. It belongs to
+  no section: the agent does not read it as specification, it is not part
+  of any fingerprint, and changing it rebuilds nothing. A `;` elsewhere in a
+  line is text.
 
 ## Files of a project
 

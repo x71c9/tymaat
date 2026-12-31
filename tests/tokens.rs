@@ -151,3 +151,16 @@ fn code_between_backticks() {
     ]
   );
 }
+
+#[test]
+fn comments_are_one_piece() {
+  let text = "; note with [[a]] and 400\n[a]\n;x\nfirst; second\n";
+  assert_eq!(
+    pieces(text),
+    [
+      (0, "; note with [[a]] and 400".into(), Kind::Comment),
+      (1, "[a]".into(), Kind::Title),
+      (2, ";x".into(), Kind::Comment),
+    ]
+  );
+}

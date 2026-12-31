@@ -11,6 +11,12 @@ end
 vim.g.loaded_tymaat = true
 
 vim.filetype.add({ extension = { ty = "tymaat" } })
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "tymaat",
+  callback = function()
+    vim.bo.commentstring = "; %s"
+  end,
+})
 
 if vim.fn.has("nvim-0.11") == 0 then
   return

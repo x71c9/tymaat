@@ -31,7 +31,7 @@ use crate::outcome::{Kind as ProblemKind, Outcome, Problem, Res};
 use crate::spec::{self, Parsed, Resolved, Section};
 use crate::tokens::{self, Kind};
 
-const TOKEN_TYPES: [&str; 8] = [
+const TOKEN_TYPES: [&str; 9] = [
   "function",
   "keyword",
   "event",
@@ -40,6 +40,7 @@ const TOKEN_TYPES: [&str; 8] = [
   "enumMember",
   "property",
   "string",
+  "comment",
 ];
 const TOKEN_MODIFIERS: [&str; 1] = ["declaration"];
 /// Lines of a section shown in the hover of a reference.
@@ -382,6 +383,7 @@ impl Server {
         Kind::Constant => (5, 0),
         Kind::Label => (6, 0),
         Kind::Code => (7, 0),
+        Kind::Comment => (8, 0),
       };
       let delta_line = token.line - last_line;
       let delta_start = if delta_line == 0 {

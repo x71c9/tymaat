@@ -295,6 +295,9 @@ fn parse_file(
     let number = index + 1;
     let at = format!("{label}:{number}");
     let line = raw.strip_suffix('\r').unwrap_or(raw).trim_end();
+    if is_comment(line) {
+      continue;
+    }
 
     match title(line) {
       Title::Valid(path) => {
@@ -452,6 +455,13 @@ pub fn check_path(path: &str) -> Result<(), &'static str> {
 }
 
 /// `--- name` or `---` alone: returns the name, empty for `---`.
+/// Whether the line is a comment of the author: `;` as its first character.
+/// A comment is for human readers only: it is not part of any section, of
+/// its fingerprint or of what the agent reads as specification.
+pub fn is_comment(line: &str) -> bool {
+  line.starts_with(';')
+}
+
 pub fn part_marker(line: &str) -> Option<&str> {
   let rest = line.strip_prefix("---")?.trim();
   if rest.is_empty() {
