@@ -27,7 +27,8 @@ is changed later, by a build from the specification, never by you.
    of the author wherever they are not wrong. Write in the language of the
    file you change. Each section is a title alone on a line, such as
    `[process.redirect]`. A reference to another section is written
-   `[[path]]`.
+   `[[path]]`. A line that starts with `;` is a comment of the author:
+   keep it, and never put specification in it.
 4. **What not to touch.** Code, tests, ADRs, `tymaat.ini` and every other
    file. Do not run the build, the tests or git commands that change the
    repository.

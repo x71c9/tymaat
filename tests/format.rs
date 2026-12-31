@@ -203,3 +203,20 @@ fn parts_with_brackets_are_indented_by_depth() {
     prints("[a]\n--- yaml\nk:\nv: 1\n")
   );
 }
+
+#[test]
+fn comments_are_kept_and_never_joined() {
+  let text = "[a]\nfirst line\n; a comment that is much longer than the width of twenty\nsecond line\n";
+  let out = format(text, &style(20, Wrap::Reflow));
+  assert!(
+    out
+      .contains("\n; a comment that is much longer than the width of twenty\n"),
+    "{out}"
+  );
+  let split = format(text, &style(20, Wrap::Split));
+  assert!(
+    split
+      .contains("\n; a comment that is much longer than the width of twenty\n"),
+    "{split}"
+  );
+}

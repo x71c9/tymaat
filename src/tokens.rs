@@ -29,6 +29,8 @@ pub enum Kind {
   Label,
   /// Text between backticks, backticks included: `` `?url=<code>` ``.
   Code,
+  /// A line that starts with `;`: a comment of the author.
+  Comment,
 }
 
 /// One piece on one line; `start` and `end` are byte offsets in the line.
@@ -58,6 +60,10 @@ pub fn tokens(text: &str) -> Vec<Token> {
         });
       }
     };
+    if spec::is_comment(trimmed) {
+      push(0, trimmed.len(), Kind::Comment);
+      continue;
+    }
     if matches!(spec::title(trimmed), Title::Valid(_)) {
       in_examples = false;
       push(0, trimmed.len(), Kind::Title);

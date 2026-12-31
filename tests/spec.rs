@@ -171,3 +171,33 @@ fn underscores_in_paths_and_references() {
   assert_eq!(paths, ["run.carica_dati", "run.carica-dati"]);
   assert_eq!(spec.sections[1].references[0].target, "run.carica_dati");
 }
+
+#[test]
+fn comments_are_not_part_of_the_specification() {
+  let spec = parse(
+    "; a note before the first section\n[a]\n; a note about [[nowhere]]\none\n;no space is a comment too\n",
+  )
+  .unwrap();
+  assert_eq!(spec.sections.len(), 1);
+  assert_eq!(spec.sections[0].text, "[a]\none\n");
+  assert!(spec.sections[0].references.is_empty());
+  let with = parse("[a]\none\n; changed note\n").unwrap();
+  let without = parse("[a]\none\n").unwrap();
+  assert_eq!(
+    with.sections[0].fingerprint(),
+    without.sections[0].fingerprint()
+  );
+}
+
+#[test]
+fn a_semicolon_inside_a_line_is_text() {
+  let spec = parse("[a]\nfirst; second\n  ; indented\n").unwrap();
+  assert_eq!(spec.sections[0].text, "[a]\nfirst; second\n  ; indented\n");
+}
+
+#[test]
+fn a_commented_title_opens_no_section() {
+  let spec = parse("[a]\none\n;[b]\n;two\n").unwrap();
+  let paths: Vec<_> = spec.sections.iter().map(|s| s.path.as_str()).collect();
+  assert_eq!(paths, ["a"]);
+}

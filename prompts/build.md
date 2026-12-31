@@ -14,6 +14,8 @@ them before writing anything. Format:
 - a line `--- name` starts a part of text (for example `--- json`), and `---`
   alone ends it; these parts only help reading, except `--- examples`, which
   holds examples written by the author in free text;
+- a line that starts with `;` is a comment of the author for human readers:
+  it is not specification, ignore it;
 - everything else is free text written by the author; data may be written
   without quotes or strict syntax.
 

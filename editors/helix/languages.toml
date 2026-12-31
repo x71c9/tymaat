@@ -12,4 +12,5 @@ name = "tymaat"
 scope = "source.tymaat"
 file-types = ["ty"]
 roots = ["tymaat.ini"]
+comment-token = ";"
 language-servers = ["tymaat"]

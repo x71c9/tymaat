@@ -11,6 +11,7 @@ syntax match tymaatLabel /^\s*[[:alnum:]_-]\+:\ze\(\s\|$\)/
 syntax match tymaatReference /\[\[[[:alnum:]._-]\+\]\]/
 syntax match tymaatTitle /^\[[[:alnum:]._-]\+\]\s*$/
 syntax match tymaatPart /^---\(\s.*\)\=$/
+syntax match tymaatComment /^;.*$/
 
 highlight default link tymaatTitle Function
 highlight default link tymaatReference Function
@@ -20,5 +21,6 @@ highlight default link tymaatNumber Number
 highlight default link tymaatConstant Constant
 highlight default link tymaatLabel Identifier
 highlight default link tymaatCode String
+highlight default link tymaatComment Comment
 
 let b:current_syntax = "tymaat"

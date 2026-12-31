@@ -26,7 +26,8 @@
   :type 'string)
 
 (defvar tymaat-mode-font-lock-keywords
-  `(("^---\\(?:[ \t].*\\)?$" . font-lock-keyword-face)
+  `(("^;.*$" 0 font-lock-comment-face t)
+    ("^---\\(?:[ \t].*\\)?$" . font-lock-keyword-face)
     ("^\\[[[:alnum:]._-]+\\][ \t]*$" . font-lock-function-name-face)
     ("\\[\\[[[:alnum:]._-]+\\]\\]" . font-lock-function-name-face)
     ("^[ \t]*\\([*+-]\\|[0-9]+[.)]\\)[ \t]" 1 font-lock-builtin-face)
@@ -39,6 +40,8 @@
 (define-derived-mode tymaat-mode text-mode "tymaat"
   "Major mode for the .ty files of a tymaat specification."
   (setq-local font-lock-defaults '(tymaat-mode-font-lock-keywords))
+  (setq-local comment-start "; ")
+  (setq-local comment-start-skip "^;+[ \t]*")
   (setq-local imenu-generic-expression
               '((nil "^\\[\\([[:alnum:]._-]+\\)\\][ \t]*$" 1))))
 

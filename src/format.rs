@@ -61,6 +61,8 @@ enum Line {
   Example(String),
   /// A line of free text.
   Text(String),
+  /// A comment line, `;` first: kept as it is, never wrapped or joined.
+  Comment(String),
 }
 
 /// The formatted text; empty text stays empty.
@@ -96,6 +98,8 @@ fn classify(text: &str) -> Vec<Line> {
     let line = raw.strip_suffix('\r').unwrap_or(raw).trim_end();
     if line.is_empty() {
       out.push(Line::Blank);
+    } else if spec::is_comment(line) {
+      out.push(Line::Comment(line.to_string()));
     } else if let Title::Valid(_) = spec::title(line) {
       in_part = false;
       in_examples = false;
@@ -143,7 +147,11 @@ fn layout(lines: Vec<Line>, blank_lines: usize) -> String {
         }
         t
       }
-      Line::Marker(t) | Line::Part(t) | Line::Example(t) | Line::Text(t) => t,
+      Line::Marker(t)
+      | Line::Part(t)
+      | Line::Example(t)
+      | Line::Text(t)
+      | Line::Comment(t) => t,
     };
     let is_title = matches!(spec::title(&text), Title::Valid(_));
     let blanks = if out.is_empty() || (after_title && !is_title) {
