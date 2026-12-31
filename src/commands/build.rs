@@ -383,12 +383,16 @@ pub fn run(dir: &Path, options: Options) -> Res<Outcome> {
   let mut warnings = Vec::new();
   let root = gitops::toplevel(dir)?;
   let config = config::load(&root, &mut warnings)?;
-  if !gitops::has_commit(&root) {
+  // before the first commit everything is uncommitted: tym build offers
+  // the first commit as for any other change
+  let first = !gitops::has_commit(&root);
+  if first && (options.mode != Mode::Ask || gitops::is_clean(&root)?) {
     return Err(Fail::usage(
       root.display().to_string(),
       "the repository has no commit",
       "commit the specification first: git add -A && git commit -m \
-       \"spec: first draft\", then tym build",
+       \"spec: first draft\"; without --yes, --discard and --keep, tym \
+       build offers to commit it",
     ));
   }
   let base = gitops::current_branch(&root)?;
@@ -476,7 +480,8 @@ pub fn run(dir: &Path, options: Options) -> Res<Outcome> {
   report::line(&format!("{NOTE}scope: {}{NOTE:#}", scope.name()));
   check::print_changes(&spec, &changes);
   // before the handler of Ctrl-C: at the question Ctrl-C ends tym
-  if dirty && let Some(outcome) = commit_first(&root, &config, &changes)? {
+  if dirty && let Some(outcome) = commit_first(&root, &config, &changes, first)?
+  {
     return Ok(outcome);
   }
   install_ctrl_c();
@@ -1184,6 +1189,9 @@ const SHOWN_CHANGES: usize = 20;
 /// Longest commit message proposed: the question stays within one line.
 const MESSAGE_ROOM: usize = 60;
 
+/// The message proposed for the first commit of the repository.
+const FIRST_MESSAGE: &str = "spec: first draft";
+
 /// Lists the uncommitted changes and commits them with the message the
 /// author gives, so that the build starts from the new commit. `Some` when
 /// the author stops instead: nothing is committed.
@@ -1191,6 +1199,7 @@ fn commit_first(
   root: &Path,
   config: &Config,
   changes: &[SectionChange],
+  first: bool,
 ) -> Res<Option<Outcome>> {
   let entries = gitops::status(root)?;
   let conflicts: Vec<&str> = entries
@@ -1235,7 +1244,11 @@ fn commit_first(
     )
   ));
   let paths: Vec<String> = entries.into_iter().map(|(_, p)| p).collect();
-  let proposed = commit_message(config, changes, &paths);
+  let proposed = if first {
+    FIRST_MESSAGE.to_string()
+  } else {
+    commit_message(config, changes, &paths)
+  };
   anstream::eprint!("{HEADING}Commit message{HEADING:#} [{proposed}]: ");
   let _ = std::io::stderr().flush();
   let mut line = String::new();
