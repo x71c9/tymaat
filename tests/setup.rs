@@ -136,6 +136,24 @@ fn shells_and_editors_are_set_up_and_removed() {
 }
 
 #[test]
+fn bbedit_gets_the_language_module() {
+  let m = Machine::new(&["bbedit"]);
+  let module =
+    "Library/Application Support/BBEdit/Language Modules/tymaat.plist";
+
+  let out = m.setup(&["--yes"]);
+  let all = text(&out);
+  assert_eq!(out.status.code(), Some(0), "{all}");
+  assert!(all.contains("editors  BBEdit"), "{all}");
+  let plist = m.read(module);
+  assert!(plist.contains("<string>.ty</string>"), "{plist}");
+  assert!(plist.contains("exec tymaat lsp"), "{plist}");
+
+  text(&m.setup(&["--remove", "--yes"]));
+  assert!(!exists(&m.file(module)));
+}
+
+#[test]
 fn a_file_that_cannot_be_changed_gets_the_lines_to_add_by_hand() {
   let m = Machine::new(&["bash"]);
   m.write(".bashrc", "export A=1\n");
